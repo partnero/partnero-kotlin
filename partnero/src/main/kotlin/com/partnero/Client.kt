@@ -21,8 +21,10 @@ internal class Client(
     private val transport: Transport,
     private val installReferrer: InstallReferrerSource,
     private val clock: () -> Long = System::currentTimeMillis,
+    wrapper: String? = null,
 ) {
     private val baseUrl = baseUrl.trimEnd('/')
+    private val userAgent = listOfNotNull("partnero-kotlin/${Partnero.VERSION}", wrapper).joinToString(" ")
 
     init {
         if (storage.getString(FIRST_SEEN_AT_KEY) == null) {
@@ -32,7 +34,7 @@ internal class Client(
 
     suspend fun claim(code: String?, appUserId: String, codeType: CodeType, clickId: String? = null): ClaimResult {
         val body = requestBody(code, clickId, appUserId, codeType)
-        val response = transport.post("$baseUrl/api/pub/v1/mobile/$programId/claims", body)
+        val response = transport.post("$baseUrl/api/pub/v1/mobile/$programId/claims", body, userAgent)
         return result(response)
     }
 
@@ -104,6 +106,7 @@ internal class Client(
     }
 
     private fun requestBody(code: String?, clickId: String?, appUserId: String, codeType: CodeType): String {
+        val missingField = if (code == null) PartneroException.Field.CLICK_ID else PartneroException.Field.CODE
         val code = code?.trim()?.ifEmpty { null }
         val clickId = clickId?.trim()?.ifEmpty { null }
         val appUserId = appUserId.trim()
@@ -116,7 +119,7 @@ internal class Client(
             throw PartneroException.InvalidInput(PartneroException.Field.CLICK_ID)
         }
         if (code == null && clickId == null) {
-            throw PartneroException.InvalidInput(PartneroException.Field.CODE)
+            throw PartneroException.InvalidInput(missingField)
         }
         requireValidAppUserId(appUserId)
 

@@ -22,6 +22,7 @@ class ClientTest {
         programId: String = "YB9YT4ER",
         baseUrl: String = "https://app.partnero.com/",
         referralParameter: String = "ref",
+        wrapper: String? = null,
     ) = Client(
         programId = programId,
         baseUrl = baseUrl,
@@ -31,6 +32,7 @@ class ClientTest {
         transport = transport,
         installReferrer = { referrerReads++; referrer },
         clock = { 1_794_900_000_000 },
+        wrapper = wrapper,
     )
 
     @Test
@@ -58,6 +60,25 @@ class ClientTest {
         assertEquals("android", body.getString("platform"))
         assertEquals("2026-11-17T07:20:00.000Z", body.getString("first_seen_at"))
         assertEquals(5, body.length())
+        assertEquals("partnero-kotlin/${Partnero.VERSION}", transport.userAgent)
+    }
+
+    @Test
+    fun `names the wrapper in the user agent`() = runTest {
+        transport.respond(200, claimed("user_42"))
+
+        client(wrapper = "partnero-react-native/0.1.0").claim("PARTNER1", "user_42", CodeType.AUTO)
+
+        assertEquals("partnero-kotlin/${Partnero.VERSION} partnero-react-native/0.1.0", transport.userAgent)
+    }
+
+    @Test
+    fun `reports a blank click ID as the click ID`() = runTest {
+        for (clickId in listOf("", "  ")) {
+            val error = expect<PartneroException.InvalidInput> { client().claim(null, "user_42", CodeType.AUTO, clickId) }
+            assertEquals(PartneroException.Field.CLICK_ID, error.field)
+        }
+        assertEquals(0, transport.calls)
     }
 
     @Test
@@ -205,7 +226,7 @@ class ClientTest {
             val error = expect<PartneroException.InvalidInput> { client().claim(null, "user_42", CodeType.AUTO, clickId) }
             assertEquals(PartneroException.Field.CLICK_ID, error.field)
         }
-        assertEquals(PartneroException.Field.CODE, expect<PartneroException.InvalidInput> { client().claim(null, "user_42", CodeType.AUTO) }.field)
+        assertEquals(PartneroException.Field.CLICK_ID, expect<PartneroException.InvalidInput> { client().claim(null, "user_42", CodeType.AUTO) }.field)
         assertEquals(0, transport.calls)
     }
 
@@ -366,6 +387,7 @@ private class FakeTransport : Transport {
     var delayMillis = 0L
     var url: String? = null
     var body: String? = null
+    var userAgent: String? = null
 
     fun respond(status: Int, body: String) {
         response = Result.success(HttpResponse(status, body))
@@ -375,10 +397,11 @@ private class FakeTransport : Transport {
         response = Result.failure(error)
     }
 
-    override suspend fun post(url: String, json: String): HttpResponse {
+    override suspend fun post(url: String, json: String, userAgent: String): HttpResponse {
         calls++
         this.url = url
         body = json
+        this.userAgent = userAgent
         delay(delayMillis)
         return response.getOrThrow()
     }

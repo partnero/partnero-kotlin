@@ -28,7 +28,7 @@ Releases go to Maven Central as `com.partnero:partnero-android`. Publishing a Gi
 2. Create a release whose tag is `v` plus that version:
 
    ```bash
-   gh release create v0.1.0 --repo partnero/partnero-kotlin --generate-notes
+   gh release create v0.2.0 --repo partnero/partnero-kotlin --generate-notes
    ```
 
 3. When the workflow finishes, open **Deployments** in the Central Portal and publish the validated deployment. It shows up on Maven Central within about 30 minutes.
