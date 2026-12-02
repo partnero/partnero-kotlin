@@ -18,7 +18,7 @@ Add the dependency to your app module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.partnero:partnero-android:0.1.0")
+    implementation("com.partnero:partnero-android:0.2.0")
 }
 ```
 
@@ -39,7 +39,7 @@ class App : Application() {
 
 The first call records the date the app was first opened on this device. If the program has a claim window, Partnero rejects claims made more than that many days after it.
 
-Affiliate referral links use `?aff=` by default. If yours use another parameter, such as `?ref=SAM20`, pass `referralParameter = "ref"`. Pass `baseUrl` only to point at a staging server.
+Affiliate referral links use `?aff=` by default. If yours use another parameter, such as `?ref=DANIEL20`, pass `referralParameter = "ref"`. Pass `baseUrl` only to point at a staging server.
 
 ## Claim a code
 
@@ -47,7 +47,7 @@ Pass the code the user entered, and the ID your purchases are reported under:
 
 ```kotlin
 try {
-    val result = Partnero.claim(code = "SAM20", appUserId = user.id)
+    val result = Partnero.claim(code = "DANIEL20", appUserId = user.id)
     when (result.status) {
         ClaimResult.Status.CLAIMED -> {}         // attributed to the code's partner
         ClaimResult.Status.ALREADY_CLAIMED -> {} // was attributed already; nothing changed
@@ -68,7 +68,7 @@ The app user ID must be an email address, or letters, numbers, `-`, `_` and `.`.
 If a code is used as both a partner's link key and a promotion code, say which one the user entered:
 
 ```kotlin
-Partnero.claim(code = "SAM20", appUserId = user.id, codeType = CodeType.PROMOTION_CODE)
+Partnero.claim(code = "DANIEL20", appUserId = user.id, codeType = CodeType.PROMOTION_CODE)
 ```
 
 Without it, a code that matches two different partners fails with `CodeConflict`.
@@ -93,7 +93,7 @@ override fun onNewIntent(intent: Intent) {
 }
 ```
 
-Handle `onCreate`'s intent the same way. The code is read from the link's query string: `partnero_code` from a Partnero app link, otherwise your referral parameter, such as `https://example.com/?aff=SAM20`. `claim(uri, ...)` returns `null` without calling Partnero when the link has neither a code nor a click ID.
+Handle `onCreate`'s intent the same way. The code is read from the link's query string: `partnero_code` from a Partnero app link, otherwise your referral parameter, such as `https://example.com/?aff=DANIEL20`. `claim(uri, ...)` returns `null` without calling Partnero when the link has neither a code nor a click ID.
 
 If the user isn't signed in yet, store the code and click ID, and claim them after sign-in:
 
@@ -110,7 +110,7 @@ when {
 
 ## App links
 
-Each partner gets an app link in their Partnero portal, such as `https://app.partnero.com/a/YOUR_PROGRAM_ID/SAM20`, or `https://go.yourbrand.com/a/SAM20` on your own tracking domain. Opening it counts a click for the partner, then opens your app.
+Each partner gets an app link in their Partnero portal, such as `https://app.partnero.com/a/YOUR_PROGRAM_ID/DANIEL20`, or `https://go.yourbrand.com/a/DANIEL20` on your own tracking domain. Opening it counts a click for the partner, then opens your app.
 
 In the **Tracking for mobile apps** section, turn on **Enable app links** and set **Deep link** to a link your app handles, with `{code}` and `{click_id}` where Partnero should put them:
 
@@ -127,7 +127,7 @@ Without a deep link, Android users go to your **Google Play link**, with the cod
 Partnero app links without a deep link send Android users to Google Play with the code and click ID in the install referrer. Partners can also share a Google Play link that carries their code in the `referrer` parameter, URL-encoded:
 
 ```
-https://play.google.com/store/apps/details?id=com.example.app&referrer=aff%3DSAM20
+https://play.google.com/store/apps/details?id=com.example.app&referrer=aff%3DDANIEL20
 ```
 
 After sign-in, once the app user ID is known:
@@ -155,7 +155,7 @@ In Partnero, connect RevenueCat under **Payment processors** on your program's *
 Also store the code as a subscriber attribute. If a claim never reaches Partnero, for example because the device was offline, the first purchase still finds the partner. This also needs **Enable mobile app claims** turned on.
 
 ```kotlin
-Purchases.sharedInstance.setAttributes(Partnero.revenueCatAttributes("SAM20"))
+Purchases.sharedInstance.setAttributes(Partnero.revenueCatAttributes("DANIEL20"))
 ```
 
 ## Errors

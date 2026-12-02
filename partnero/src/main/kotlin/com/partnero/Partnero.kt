@@ -14,7 +14,8 @@ public object Partnero {
     /** The RevenueCat subscriber attribute Partnero reads when a purchase has no claimed customer. */
     public const val REVENUECAT_CODE_ATTRIBUTE: String = "partnero_code"
 
-    private const val DEFAULT_BASE_URL = "https://app.partnero.com"
+    /** The default for [configure]'s `baseUrl`. */
+    public const val DEFAULT_BASE_URL: String = "https://app.partnero.com"
     private const val PREFERENCES_NAME = "com.partnero"
 
     @Volatile
@@ -37,6 +38,32 @@ public object Partnero {
         baseUrl: String = DEFAULT_BASE_URL,
         referralParameter: String = "aff",
     ) {
+        configureClient(context, programId, baseUrl, referralParameter, wrapper = null)
+    }
+
+    /**
+     * [configure] for the React Native and Flutter wrappers. [wrapper] names the wrapper and its version in the
+     * User-Agent, such as `partnero-flutter/0.1.0`.
+     */
+    @PartneroWrapperApi
+    @JvmStatic
+    public fun configure(
+        context: Context,
+        programId: String,
+        baseUrl: String,
+        referralParameter: String,
+        wrapper: String,
+    ) {
+        configureClient(context, programId, baseUrl, referralParameter, wrapper)
+    }
+
+    private fun configureClient(
+        context: Context,
+        programId: String,
+        baseUrl: String,
+        referralParameter: String,
+        wrapper: String?,
+    ) {
         val appContext = context.applicationContext ?: context
         client = Client(
             programId = programId.trim(),
@@ -46,6 +73,7 @@ public object Partnero {
             installStorage = FileStorage(appContext.noBackupFilesDir),
             transport = HttpUrlConnectionTransport,
             installReferrer = PlayInstallReferrerSource(appContext),
+            wrapper = wrapper,
         )
     }
 

@@ -8,13 +8,13 @@ import java.net.URL
 internal class HttpResponse(val status: Int, val body: String)
 
 internal fun interface Transport {
-    suspend fun post(url: String, json: String): HttpResponse
+    suspend fun post(url: String, json: String, userAgent: String): HttpResponse
 }
 
 internal object HttpUrlConnectionTransport : Transport {
     private const val TIMEOUT_MILLIS = 15_000
 
-    override suspend fun post(url: String, json: String): HttpResponse = withContext(Dispatchers.IO) {
+    override suspend fun post(url: String, json: String, userAgent: String): HttpResponse = withContext(Dispatchers.IO) {
         val bytes = json.toByteArray(Charsets.UTF_8)
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
@@ -27,7 +27,7 @@ internal object HttpUrlConnectionTransport : Transport {
             connection.setFixedLengthStreamingMode(bytes.size)
             connection.setRequestProperty("Content-Type", "application/json")
             connection.setRequestProperty("Accept", "application/json")
-            connection.setRequestProperty("User-Agent", "partnero-kotlin/${Partnero.VERSION}")
+            connection.setRequestProperty("User-Agent", userAgent)
             connection.outputStream.use { it.write(bytes) }
 
             val status = connection.responseCode
